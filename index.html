@@ -26,6 +26,7 @@
     .tagline { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; }
     .muted { color: #444; font-size: 0.9rem; }
     .error { color: #b00020; }
+    .place { font-size: 1.15rem; font-weight: 700; }
     .big { font-size: 1.3rem; font-weight: 700; }
     .call911 { display: block; background: #b00020; color: #fff; text-align: center; text-decoration: none; font-size: 3rem; font-weight: 800; line-height: 1.1; padding: 1.6rem 1rem; border-radius: 0.75rem; margin-top: 0.75rem; }
     .call911:focus-visible { outline: 4px solid #0b4f9c; outline-offset: 3px; }
@@ -57,6 +58,14 @@
         <h2>Patient info</h2>
         <p id="patient-name" class="big"></p>
         <p id="patient-details"></p>
+        <p id="place" class="place" hidden></p>
+        <p id="place-source" class="muted" hidden></p>
+        <p><button id="edit-place" type="button">Add or change location</button></p>
+        <form id="place-form" hidden>
+          <label>Where to find me <input id="in-place" autocomplete="off" placeholder="Farm 20 km north of Eston, SK"></label>
+          <p class="muted">Leave it empty to go back to the health record.</p>
+          <p><button type="submit">Save location</button></p>
+        </form>
       </section>
 
       <!-- Feature 2: emergency health summary, filled from FHIR. -->
@@ -176,11 +185,14 @@
     // ---------- Turn the record into short lines ----------
     function makeCard(data, saved) {
       var patient = data.patient;
-      var typed = saved && saved.patientId === patient.id ? saved.typedContact : null;
+      // Keep what this patient typed earlier on this device.
+      var mine = saved && saved.patientId === patient.id ? saved : {};
       return {
         patientId: patient.id,
         name: formatName(patient),
-        details: [patient.birthDate || "Birth date not recorded", patient.gender || "Gender not recorded", formatPlace(patient)].join(" | "),
+        details: [patient.birthDate || "Birth date not recorded", patient.gender || "Gender not recorded"].join(" | "),
+        recordPlace: formatPlace(patient),
+        typedPlace: mine.typedPlace || "",
         allergies: lines(data.allergies, isCurrent, allergyLine,
           "No allergy information in this record. Do not assume there are no allergies."),
         medications: lines(data.medications, isCurrentMedication, medicationLine,
@@ -188,7 +200,7 @@
         conditions: lines(data.conditions, isCurrent, conditionLine,
           "No current conditions in this record. Ask the patient or family."),
         recordContact: contactFromRecord(patient),
-        typedContact: typed,
+        typedContact: mine.typedContact || null,
         updated: today(),
         complete: !(data.allergies.failed || data.medications.failed || data.conditions.failed)
       };
@@ -299,7 +311,7 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("card").hidden = false;
       setText("patient-name", card.name);
-      setText("patient-details", card.details);
+      showPlace();
       ["allergies", "medications", "conditions"].forEach(function (key) {
         var list = document.getElementById(key);
         list.textContent = "";
@@ -314,6 +326,17 @@
       li.textContent = text;
       li.className = className;
       list.appendChild(li);
+    }
+
+    // The health record is never changed. A location typed by the patient is
+    // shown instead, with a note saying who added it.
+    function showPlace() {
+      var typed = card.typedPlace;
+      setText("patient-details", card.details + (!typed && card.recordPlace ? " | " + card.recordPlace : ""));
+      setText("place", typed || "");
+      setText("place-source", typed ? "Location added by the patient on this device." : "");
+      document.getElementById("place").hidden = !typed;
+      document.getElementById("place-source").hidden = !typed;
     }
 
     function showContact() {
@@ -355,6 +378,21 @@
     }
 
     // ---------- Buttons ----------
+    document.getElementById("edit-place").addEventListener("click", function () {
+      var form = document.getElementById("place-form");
+      form.hidden = !form.hidden;
+      document.getElementById("in-place").value = card.typedPlace || "";
+      if (!form.hidden) document.getElementById("in-place").focus();
+    });
+
+    document.getElementById("place-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      card.typedPlace = document.getElementById("in-place").value.trim();
+      saveCard();
+      showPlace();
+      event.target.hidden = true;
+    });
+
     document.getElementById("edit-contact").addEventListener("click", function () {
       var form = document.getElementById("contact-form");
       form.hidden = !form.hidden;
