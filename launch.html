@@ -19,11 +19,11 @@
     // A different iss on the query string wins, so the SMART Launcher can
     // still start this same page.
     // "?sample=1" picks one made-up patient (Stevie Cormier) who has allergies,
-    // medications and conditions, and skips the login list.
+    // medications and conditions. The Patient Login page still opens, with this patient already selected.
     var sample = new URLSearchParams(location.search).has("sample");
     var launchOptions = [
       3, sample ? "18088fa5-2146-4737-a60d-cf1d30c7c6fa" : "", "", "AUTO",
-      sample ? 1 : 0, 0, 0,
+      0, 0, 0,
       "", "", "", "", "", "", "",
       0, 1, ""
     ];

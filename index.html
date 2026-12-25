@@ -108,6 +108,7 @@
 
       <section id="footer">
         <p id="updated"></p>
+        <p><a href="./launch.html" id="refresh">Update from health record</a></p>
         <p class="muted">Demo with made-up patients. The record may be incomplete. Always confirm with the patient or family when you can.</p>
         <p><a href="./" id="sign-out">Sign out and delete the saved card</a></p>
       </section>
@@ -117,6 +118,7 @@
     var SAVED = "sos-healthcard";
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+    var SAMPLE_ID = "18088fa5-2146-4737-a60d-cf1d30c7c6fa"; // Stevie Cormier, made up
     var signedIn = false;
     var summary = null;   // the FHIR records, used for the QR code
     var card = null;      // the short text shown on screen and saved for offline use
@@ -140,10 +142,18 @@
           // Not being signed in yet is normal, so only real problems are shown.
           if (cameBackFromAuth || signedIn) {
             showSavedCard();
-            showError((card ? "Showing the saved card. The record could not be updated: " : "") + ((error && error.message) || error));
+            showError((card ? "Showing the saved card, which may not be the newest. " : "") + plainReason(error));
           }
         });
     }
+    // Turns a technical error into words a patient can use.
+    function plainReason(error) {
+      var text = String((error && error.message) || error);
+      if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(text)) return "No internet connection.";
+      if (/access_denied/i.test(text) || params.get("error") === "access_denied") return "Permission was not approved, so no record was read.";
+      return "The health record could not be reached. Try signing in again.";
+    }
+
     // Keeps a copy of the page so it opens with no internet.
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function () {});
 
@@ -311,6 +321,7 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("card").hidden = false;
       setText("patient-name", card.name);
+      document.getElementById("refresh").href = card.patientId === SAMPLE_ID ? "./launch.html?sample=1" : "./launch.html";
       showPlace();
       ["allergies", "medications", "conditions"].forEach(function (key) {
         var list = document.getElementById(key);
