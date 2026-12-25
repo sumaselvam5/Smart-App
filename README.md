@@ -114,6 +114,7 @@ A patient can show a QR code at a clinic instead of writing the same information
 | `index.html` | The emergency card, FHIR requests, offline copy and QR sharing. The browser returns here after sign-in. |
 | `launch.html` | Starts patient sign-in with `FHIR.oauth2.authorize()`. |
 | `sw.js` | Keeps a copy of the app page so it opens without internet. It stores no health data or tokens. |
+| `manifest.json`, `icon.png`, `icon-maskable.png` | Let a phone add SOS Healthcard to the home screen with its own icon. |
 | `health.html` | Checks that the site is online. |
 | `launch/`, `prompts/` | Files from the starter app, not used by SOS Healthcard. |
 | `.nojekyll` | Lets GitHub Pages serve the files as they are. |

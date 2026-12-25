@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SOS Healthcard</title> <link rel="icon" type="image/png" sizes="512x512" href="./icon.png"> <link rel="apple-touch-icon" href="./icon.png">
+  <title>SOS Healthcard</title> <link rel="icon" type="image/png" sizes="512x512" href="./icon.png"> <link rel="apple-touch-icon" href="./icon.png"> <link rel="manifest" href="./manifest.json">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -33,7 +33,7 @@
     #allergy-box { border: 3px solid #b00020; border-radius: 0.5rem; padding: 0.6rem 0.8rem; }
     #allergy-box h2, #allergy-box li { color: #b00020; }
     #allergy-box h2 { font-weight: 700; }
-    #footer { border-top: 1px solid #ccc; padding-top: 0.75rem; } .more { display: none; } /* Easy to read for older adults: bigger words, strong contrast, large buttons. */ body { font-size: 1.1rem; color: #111; } h2 { font-size: 1.05rem; font-weight: 700; color: #333; } li { font-size: 1.3rem; } .detail { font-size: 1rem; font-weight: 400; color: #222; } #allergy-box .detail { color: #8c0018; } .muted { font-size: 1rem; color: #333; } button { min-height: 3rem; border: 2px solid #0b4f9c; border-radius: 0.6rem; background: #fff; color: #0b4f9c; font-weight: 700; cursor: pointer; } #signed-out a { display: block; background: #0b4f9c; color: #fff; text-align: center; text-decoration: none; font-weight: 700; font-size: 1.2rem; padding: 0.9rem; border-radius: 0.6rem; margin-top: 0.7rem; } a:focus-visible, button:focus-visible, input:focus-visible { outline: 4px solid #f0a000; outline-offset: 2px; } /* Phones: the whole card fits on one screen. Editing and sharing sit behind one checkbox. */ @media (max-width: 480px) { body:has(#card:not([hidden])) { padding: 0.5rem 0.75rem 0.3rem; } main:has(#card:not([hidden])) { line-height: 1.22; } main:has(#card:not([hidden])) h1, main:has(#card:not([hidden])) .tagline, main:has(#card:not([hidden])) > .muted { display: none; } main:has(#card:not([hidden])) .call911 { font-size: 1.9rem; padding: 0.5rem; margin-top: 0; } #card section { margin-top: 0.4rem; } #card h2 { font-size: 0.95rem; margin: 0; } #card p { margin: 0.05rem 0; } #card li { font-size: 1.08rem; margin: 0.08rem 0; } #card .detail { font-size: 0.9rem; } #card .big, #card .place { font-size: 1.15rem; } #patient-details, #contact-phone { font-size: 1.05rem; } #card .muted, #updated { font-size: 0.85rem; } #card #allergy-box { padding: 0.3rem 0.55rem; } #footer { padding-top: 0.2rem; } #card button { font-size: 1.1rem; margin: 0.3rem 0; } #card > section:first-child h2 { display: none; } #patient-name, #patient-details, #contact-name, #contact-phone { display: inline; margin-right: 0.5rem !important; } .more { display: flex; align-items: center; gap: 0.5rem; min-height: 2.4rem; margin-top: 0.1rem; color: #0b4f9c; font-weight: 700; font-size: 1rem; } .more input { width: 1.5rem; height: 1.5rem; } main:not(:has(#more:checked)) #card p:has(> button), main:not(:has(#more:checked)) #card form, main:not(:has(#more:checked)) #share-box, main:not(:has(#more:checked)) #footer > :not(#updated) { display: none; } }
+    #footer { border-top: 1px solid #ccc; padding-top: 0.75rem; } .more { display: none; } #install { width: 100%; margin: 0.4rem 0; } @media (min-width: 481px) { #install-box { display: none; } } /* Easy to read for older adults: bigger words, strong contrast, large buttons. */ body { font-size: 1.1rem; color: #111; } h2 { font-size: 1.05rem; font-weight: 700; color: #333; } li { font-size: 1.3rem; } .detail { font-size: 1rem; font-weight: 400; color: #222; } #allergy-box .detail { color: #8c0018; } .muted { font-size: 1rem; color: #333; } button { min-height: 3rem; border: 2px solid #0b4f9c; border-radius: 0.6rem; background: #fff; color: #0b4f9c; font-weight: 700; cursor: pointer; } #signed-out a { display: block; background: #0b4f9c; color: #fff; text-align: center; text-decoration: none; font-weight: 700; font-size: 1.2rem; padding: 0.9rem; border-radius: 0.6rem; margin-top: 0.7rem; } a:focus-visible, button:focus-visible, input:focus-visible { outline: 4px solid #f0a000; outline-offset: 2px; } /* Phones: the whole card fits on one screen. Editing and sharing sit behind one checkbox. */ @media (max-width: 480px) { body:has(#card:not([hidden])) { padding: 0.5rem 0.75rem 0.3rem; } main:has(#card:not([hidden])) { line-height: 1.22; } main:has(#card:not([hidden])) h1, main:has(#card:not([hidden])) .tagline, main:has(#card:not([hidden])) > .muted { display: none; } main:has(#card:not([hidden])) .call911 { font-size: 1.9rem; padding: 0.5rem; margin-top: 0; } #card section { margin-top: 0.4rem; } #card h2 { font-size: 0.95rem; margin: 0; } #card p { margin: 0.05rem 0; } #card li { font-size: 1.08rem; margin: 0.08rem 0; } #card .detail { font-size: 0.9rem; } #card .big, #card .place { font-size: 1.15rem; } #patient-details, #contact-phone { font-size: 1.05rem; } #card .muted, #updated { font-size: 0.85rem; } #card #allergy-box { padding: 0.3rem 0.55rem; } #footer { padding-top: 0.2rem; } #card button { font-size: 1.1rem; margin: 0.3rem 0; } #card > section:first-child h2 { display: none; } #patient-name, #patient-details, #contact-name, #contact-phone { display: inline; margin-right: 0.5rem !important; } .more { display: flex; align-items: center; gap: 0.5rem; min-height: 2.4rem; margin-top: 0.1rem; color: #0b4f9c; font-weight: 700; font-size: 1rem; } .more input { width: 1.5rem; height: 1.5rem; } main:not(:has(#more:checked)) #card p:has(> button), main:not(:has(#more:checked)) #card form, main:not(:has(#more:checked)) #share-box, main:not(:has(#more:checked)) #footer > :not(#updated) { display: none; } }
   </style>
 </head>
 <body>
@@ -45,7 +45,7 @@
     <a class="call911" href="tel:911">Call 911</a>
     <p class="muted">This button opens the phone dialer to 911. It does not send your health information.</p>
 
-    <p id="error" class="error" role="alert" hidden></p>
+    <p id="install-box" hidden><button id="install" type="button">Add the SOS icon to this phone</button></p> <p id="error" class="error" role="alert" hidden></p>
 
     <section id="signed-out">
       <p>Sign in to fill your card from your health record.</p>
@@ -563,6 +563,21 @@
       bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
       return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
+
+    // ---------- Add the SOS icon (Android phones) ----------
+    // Chrome tells the page when it can be installed. Only then is the button shown.
+    var installPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      installPrompt = event;
+      document.getElementById("install-box").hidden = false;
+    });
+    document.getElementById("install").addEventListener("click", function () {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      installPrompt = null;
+      document.getElementById("install-box").hidden = true;
+    });
   </script>
 </body>
 </html>
