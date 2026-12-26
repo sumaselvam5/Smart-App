@@ -63,7 +63,7 @@
         <p><button id="edit-place" type="button">Add or change location</button></p>
         <form id="place-form" hidden>
           <label>Where to find me <input id="in-place" autocomplete="off" placeholder="Farm 20 km north of Eston, SK"></label>
-          <p class="muted">Leave it empty to go back to the health record.</p>
+          <p class="muted">Leave it empty to remove your location.</p>
           <p><button type="submit">Save location</button></p>
         </form>
       </section>
@@ -201,7 +201,6 @@
         patientId: patient.id,
         name: formatName(patient),
         details: [patient.birthDate || "Birth date not recorded", patient.gender || "Gender not recorded"].join(" | "),
-        recordPlace: formatPlace(patient),
         typedPlace: mine.typedPlace || "",
         allergies: lines(data.allergies, isCurrent, allergyLine,
           "No allergy information in this record. Do not assume there are no allergies."),
@@ -286,11 +285,6 @@
       return found[0] || null;
     }
 
-    function formatPlace(patient) {
-      var address = (patient.address || [])[0] || {};
-      return [address.city, address.state].filter(Boolean).join(", ") || "Location not recorded";
-    }
-
     function formatName(patient) {
       var names = Array.isArray(patient.name) ? patient.name : [];
       var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
@@ -348,15 +342,15 @@
       list.appendChild(li);
     }
 
-    // The health record is never changed. A location typed by the patient is
-    // shown instead, with a note saying who added it.
+    // The mailing address in the Patient resource is not shown, because it may
+    // not lead responders to the patient. The patient types directions instead.
     function showPlace() {
-      var typed = card.typedPlace;
-      setText("patient-details", card.details + (!typed && card.recordPlace ? " | " + card.recordPlace : ""));
-      setText("place", typed || "");
-      setText("place-source", typed ? "Location added by the patient on this device." : "");
-      document.getElementById("place").hidden = !typed;
-      document.getElementById("place-source").hidden = !typed;
+      setText("patient-details", card.details);
+      setText("place", card.typedPlace || "No location yet");
+      setText("place-source", card.typedPlace ? "Location added by the patient on this device."
+        : "Add directions so responders can find you.");
+      document.getElementById("place").hidden = false;
+      document.getElementById("place-source").hidden = false;
     }
 
     function showContact() {
@@ -514,7 +508,10 @@
     // Builds an International Patient Summary from its three required sections,
     // using the same current items the card shows.
     function ipsBundle(data) {
-      var patient = entry(data.patient);
+      // The mailing address is left out of the shared copy.
+      var shared = Object.assign({}, data.patient);
+      delete shared.address;
+      var patient = entry(shared);
       var allergies = data.allergies.items.filter(isCurrent).map(entry);
       var medications = data.medications.items.filter(isCurrentMedication).map(entry);
       var conditions = data.conditions.items.filter(isCurrent).map(entry);

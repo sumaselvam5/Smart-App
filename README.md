@@ -50,7 +50,7 @@ Server: `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (FHIR R4, synthetic
 
 | Resource | Request | Used for |
 | --- | --- | --- |
-| Patient | `Patient/{id}` | Name, birth date, gender, city and province or state, and emergency contact if the record has one |
+| Patient | `Patient/{id}` | Name, birth date, gender, and emergency contact if the record has one |
 | AllergyIntolerance | `AllergyIntolerance?patient={id}&_count=100` | Allergies, reactions and risk level |
 | MedicationRequest | `MedicationRequest?patient={id}&_count=100` | Current medications and how often to take them |
 | Condition | `Condition?patient={id}&_count=100` | Current health conditions |
@@ -82,6 +82,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/), loade
 - **A failed request gets its own message:** "Could not be loaded. Ask the patient or family."
 - **A long record is flagged.** If the server has more than 100 records of one type, the card says the list is incomplete.
 - **Only current items are listed.** Stopped, completed and cancelled medications, resolved or inactive conditions, and records entered in error are left out.
+- **The mailing address is not shown or shared.** It may not lead responders to the patient, so the patient types directions instead.
 - **Sources are labelled.** A typed location or contact is marked as added by the patient on this device.
 - **The card shows its date,** and says when it is a saved copy.
 
